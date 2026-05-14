@@ -1,0 +1,36 @@
+﻿name: CI Security Check UCJC
+on: [push]
+jobs:
+    security-and-build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+            - name: Chequeo de Sintaxis
+              run: node --check src/index.js
+            - name: Auditoria de Dependencias
+              run: npm audit --audit-level=high || echo "Vulneabilidades encontradas"
+            - name: Escaneo de Secretos (Preventivo)
+              run: |
+                if grep -rEn 'ghp_|AIza|AKIA' . --exclude-dir=.github; then
+                    echo "ERROR: Se han detectado posibles secretos en el codigo."
+                    exit 1
+                else
+                    echo "Analisis de secretos limpio."
+                fi
+            - name: Ejecutar Tests Unitarios (Quality Gate)
+              run: node src/test.js
+            - name: Build de la aplicacion
+              run: |
+                mkdir dist
+                cp src/*.js dist/
+                #echo "Build version: "'${{ github.run_number }}' > dist/build_info.txt 
+                echo "Build version: "'${{github.run_number}}' > dist/build_info.txt
+            - name: Publicar Artefacto
+              uses: actions/upload-artifact@v4
+              with:
+              #Se aÃ±ade el run_number para evitar colisiones de artefactos
+                #name: 'app-dist-v${{ github.run_number }}'
+                name: 'app-dist.v${{github.run_number}}'
+                path: dist/
+                retention-days: 5

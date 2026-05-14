@@ -1,0 +1,12 @@
+﻿=== PLAN DE RECUPERACION - UCJC ===
+OBJETIVO DE RESILIENCIA:
+- RTO (Recovery Time Objective): < 15 minutos.
+. RPO (Recovery Point Objective): Ultimo commit estable en Main.
+
+PASOS:
+1. DETECTAR: Monitorizacion via Logs de Github Actions.
+2. CONTENER: Parada del contenedor afectado.
+3. RECUPERAR: Ejecutar Rollback mediante comando:
+    git checkout main && git reset --hard HEAD~1
+4. VERIFICAR: Comprobar estado del servicio post-rollback.
+5. APRENDER: Crear informe Post-Mortem para evitar recurrencia
